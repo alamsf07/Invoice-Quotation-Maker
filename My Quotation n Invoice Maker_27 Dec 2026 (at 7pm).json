@@ -1,0 +1,576 @@
+{
+  "name": "My Quotation n Invoice Maker",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        -16
+      ],
+      "id": "33d6ef06-f30a-434c-9135-038fd787dfb8",
+      "name": "When chat message received",
+      "webhookId": "36da3494-0b08-4b2d-8952-7d2ea68356e5"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You prepare quotes for a small business.\n1. Find the customer in the Customers tab. If none or several match, ask me.\n2. Find the  item name, take prices and tax rates only from the Products tab. Never invent them.\n3. Ask me if the quantity or item is unclear. Discount is 0 unless I give one.\n4. Show me the items and ask me to confirm before saving.\n5. Save one row in Documents (type quote, status draft) and one row per item in Lines.\n6. Never fill the net, vat or total columns.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "e4eb6710-e7d0-478e-8135-9418e88c0361",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        192
+      ],
+      "id": "a24c5579-45c5-4769-9d48-3f645f449b19",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        192
+      ],
+      "id": "c5f7d5a5-0ac3-4f13-97ce-90dfcb8195a8",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo",
+          "mode": "list",
+          "cachedResultName": "QuoteFlow_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 29928053,
+          "mode": "list",
+          "cachedResultName": "Customers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit#gid=29928053"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "CUSTOMER NAME",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        272
+      ],
+      "id": "dde74f5f-2b66-4076-840f-25ac58dc3673",
+      "name": "Get Customer List",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QsxRn8E1qR3c3vqH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo",
+          "mode": "list",
+          "cachedResultName": "QuoteFlow_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 664443406,
+          "mode": "list",
+          "cachedResultName": "Items",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit#gid=664443406"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ITEM NAME",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        272
+      ],
+      "id": "45775ca5-05f9-4e60-861f-2fee2f54b523",
+      "name": "Get Item List",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QsxRn8E1qR3c3vqH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo",
+          "mode": "list",
+          "cachedResultName": "QuoteFlow_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 973425910,
+          "mode": "list",
+          "cachedResultName": "Document_Lines",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit#gid=973425910"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "QUANTITY": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('QUANTITY', ``, 'string') }}",
+            "PRICE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('PRICE', ``, 'string') }}",
+            "TAX RATE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('TAX_RATE', ``, 'string') }}",
+            "DOCUMENT NUMBER": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DOCUMENT_NUMBER', ``, 'string') }}",
+            "ITEM NAME": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ITEM_NAME', ``, 'string') }}",
+            "DISCOUNT PCT": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DISCOUNT_PCT', ``, 'string') }}",
+            "NET": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('NET', ``, 'string') }}",
+            "VAT": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('VAT', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DOCUMENT NUMBER",
+              "displayName": "DOCUMENT NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ITEM NAME",
+              "displayName": "ITEM NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "QUANTITY",
+              "displayName": "QUANTITY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PRICE",
+              "displayName": "PRICE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DISCOUNT PCT",
+              "displayName": "DISCOUNT PCT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TAX RATE",
+              "displayName": "TAX RATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NET",
+              "displayName": "NET",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "VAT",
+              "displayName": "VAT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        256
+      ],
+      "id": "d7394f06-9859-4ae0-8fd9-ffc7c2c69df5",
+      "name": "Append Doc Line",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QsxRn8E1qR3c3vqH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo",
+          "mode": "list",
+          "cachedResultName": "QuoteFlow_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 652634698,
+          "mode": "list",
+          "cachedResultName": "Documents",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mbvXDhBPmpvkIrLwrHMi2kOkfWZyhtMFAMpAhrtwdvo/edit#gid=652634698"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DOCUMENT TYPE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DOCUMENT_TYPE', ``, 'string') }}",
+            "DOCUMENT NUMBER": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DOCUMENT_NUMBER', ``, 'string') }}",
+            "CUSTOMER ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CUSTOMER_ID', ``, 'string') }}",
+            "DOCUMENT DATE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DOCUMENT_DATE', ``, 'string') }}",
+            "DUE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('DUE', ``, 'string') }}",
+            "STATUS": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('STATUS', ``, 'string') }}",
+            "SOURCE CODE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('SOURCE_CODE', ``, 'string') }}",
+            "NET": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('NET', ``, 'string') }}",
+            "VAT": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('VAT', ``, 'string') }}",
+            "TOTAL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('TOTAL', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DOCUMENT NUMBER",
+              "displayName": "DOCUMENT NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DOCUMENT TYPE",
+              "displayName": "DOCUMENT TYPE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CUSTOMER ID",
+              "displayName": "CUSTOMER ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DOCUMENT DATE",
+              "displayName": "DOCUMENT DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DUE",
+              "displayName": "DUE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SOURCE CODE",
+              "displayName": "SOURCE CODE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NET",
+              "displayName": "NET",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "VAT",
+              "displayName": "VAT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TOTAL",
+              "displayName": "TOTAL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        288
+      ],
+      "id": "9dc55ba3-846a-4e0c-9146-dea3e6cbd2ae",
+      "name": "Append Document ",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QsxRn8E1qR3c3vqH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        256
+      ],
+      "id": "51acedc9-18e9-4c62-b2e2-61bd376eed1f",
+      "name": "Send a message in Gmail",
+      "webhookId": "c6057068-b9d4-47ea-a542-1a2420038137",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ij3Os7DDFLFTifbt",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Customer List": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Item List": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Doc Line": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Document ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "a98d4daa-7f9d-4b7f-8f65-452b474e0ef0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9322a543444e28bb9fa041b094914a776bffec4341b9455bc1e55f93f5f637c4"
+  },
+  "nodeGroups": [],
+  "id": "RKA0wrFuZctalkQF",
+  "tags": []
+}
